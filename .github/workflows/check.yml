@@ -1,0 +1,26 @@
+name: Offline installation
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test offline lifecycle
+        shell: bash
+        run: |
+          if command -v python3 >/dev/null; then python3 -B tests/test_install.py; else python -B tests/test_install.py; fi
+      - name: Verify Windows launcher
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $env:USERPROFILE = Join-Path $env:RUNNER_TEMP 'clean-customer'
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Offline
+          if ($LASTEXITCODE -ne 0) { throw 'install failed' }
+          if (!(Test-Path "$env:USERPROFILE\.agents\skills\92k-store-drama\SKILL.md")) { throw 'skill missing' }

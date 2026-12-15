@@ -1,0 +1,8 @@
+3bd0bed8be496ce15ab7cd4e6d0426a43d72c238c3e101a618f078b8204ce937 https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.12.16%2B20261211-aarch64-apple-darwin-install_only_stripped.tar.gz
+57f85c827b81a001f5ee2776d1f828b025003e9f80f2949f5def18d3da8b1e00 https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.12.16%2B20261211-aarch64-pc-windows-msvc-install_only_stripped.tar.gz
+f6ef16a71467610f47734e0621aaf4e7d3ea14e8000ca62999e43a02e25065a0 https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.12.16%2B20261211-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz
+d09ad35535460dab4e0138ff7773c6d28694efa012898b5ae82d278e9d6f157d https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.12.16%2B20261211-x86_64-apple-darwin-install_only_stripped.tar.gz
+7e10570ab4d0c7b21560f86ddf8b2214f4192a9ec4428c57b8250adab68755cd https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.12.16%2B20261211-x86_64-pc-windows-msvc-install_only_stripped.tar.gz
+cd332a11067f6b347839bc5f88a350b0bc00437a1e1db7629d66e03a7d4fba56 https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.12.16%2B20261211-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
+b78ddfda6c31157fdd143c3ae0621ced0a842d168c1606d035f84371b5c8bce6 https://api8.92k.fun/api/agent/v1/install.ps1
+4532f93919a2daf7dbdd1352c49fec6ebfb51bd25e183bbe2b273a3533e308ab https://api8.92k.fun/api/agent/v1/install.sh
