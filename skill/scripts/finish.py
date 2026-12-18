@@ -41,8 +41,14 @@ def duration(path, sound=True):
     values = []
     for kind in kinds:
         stream = next((s for s in streams if s['codec_type']==kind), None)
-        check(stream and stream.get('duration'), '素材需有可测时长的画面及所需音轨')
-        values.append(float(stream['duration']))
+        check(stream, '素材缺少所需的音视频流')
+        if stream.get('duration') not in ('N/A','',None):
+            values.append(float(stream['duration']))
+        else:
+            tag=stream.get('tags',{}).get('DURATION','')
+            check(re.fullmatch(r'[0-9]+:[0-9]+:[0-9.]+',tag),'素材时长无法核实，请转为带声 MP4')
+            h,m,s=tag.split(':')
+            values.append(int(h)*3600+int(m)*60+float(s)-float(stream.get('start_time',0)))
     check(all(math.isfinite(x) and x > 0 for x in values), '时长异常')
     if sound:
         check(abs(values[0]-values[1]) < .09, '音画长度差异需复核')
@@ -51,7 +57,7 @@ def duration(path, sound=True):
 
 def gaps(path, db):
     proc = subprocess.run([render.tool('ffmpeg'), '-hide_banner','-nostats','-i',str(path),
-                           '-map','0:a:0','-af',f'silencedetect=n={db}dB:d=0.22','-f','null','-'],
+                           '-map','0:a:0','-af',f'silencedetect=n={db}dB:d=0.16','-f','null','-'],
                           stdin=subprocess.DEVNULL, capture_output=True, timeout=180, check=True)
     return re.findall(r'\] silence_(start|end): ([0-9.]+)',proc.stderr.decode('utf8','replace'))
 
@@ -65,7 +71,13 @@ def regions(events, length):
             last = t
         elif t-last >= .12:
             intervals.append((round(last,3),round(t,3)))
-    return intervals
+    merged=[]
+    for a,b in intervals:
+        if merged and a-merged[-1][1]<.219:
+            merged[-1]=(merged[-1][0],b)
+        else:
+            merged.append((a,b))
+    return merged
 
 
 def match(samples, phrases, length):

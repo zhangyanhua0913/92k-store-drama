@@ -1,0 +1,33 @@
+{
+  "template": "store-reversal-1",
+  "shop": "示例花店",
+  "product": "向日葵花束",
+  "speaker": "来取花的成年顾客",
+  "address": "花园路南口",
+  "landmark_name": "花园广场",
+  "phrases": [
+    "这束能少包一层吗？",
+    "我妈说，",
+    "纸也得我扔。"
+  ],
+  "variants": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+  ],
+  "assets": {
+    "actor": "actor.jpg",
+    "main": "main.mp4",
+    "product_photo": "product_photo.jpg",
+    "door": "door.jpg",
+    "landmark": "landmark.jpg"
+  },
+  "ratio": "16:9",
+  "model": "muse",
+  "mode": "step",
+  "budget": 0,
+  "focus": 0.5
+}

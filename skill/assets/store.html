@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob:; media-src blob:; connect-src 'none'; form-action 'none'">
+<title>到店反转 · 门店资料</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3eb;color:#202c29;font:16px/1.55 system-ui}
+header{background:#173e35;color:#fffaf0;padding:36px max(5vw,(100vw - 1140px)/2)}h1{margin:7px 0;font-size:clamp(28px,5vw,46px);line-height:1.25}header b{color:#ffce85;letter-spacing:2px}header p{margin:6px 0;color:#dee9df}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:24px;max-width:1180px;margin:24px auto;padding:0 20px}
+section,aside{background:#fffefa;padding:clamp(16px,3vw,26px);border:1px solid #dedacf;border-radius:18px;margin-bottom:18px;min-width:0}
+aside{position:sticky;top:16px;align-self:start}h2{font-size:21px;margin:0 0 16px}h2 b{color:#a64a26;margin-right:10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}label{display:block;font-weight:600}small,section p,aside p{font-size:14px;font-weight:400;color:#54645e}small{display:block;margin-top:3px}
+input,textarea,select,button{font:inherit;max-width:100%;accent-color:#16564a}input:not([type=checkbox]),textarea,select{border:1px solid #c8d0c9;border-radius:8px;background:#fff;padding:10px 12px;width:100%;margin:6px 0 0;color:inherit;font-weight:400}textarea{resize:vertical}input[type=file]{font-size:13px}
+.tile{padding:14px;border:1px solid #dedbd4;border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.tile:has(:checked){border-color:#26725d;background:#edf7ef}img,video{display:block;width:100%;height:126px;object-fit:contain;background:#181e1a;border-radius:6px;margin-top:8px}
+button{cursor:pointer;border-radius:8px;background:#174d3e;color:white;border:0;padding:12px 16px;width:100%;margin-top:8px}button.alt{background:#f3eddf;color:#243a30}button:disabled{opacity:.5}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600}li{font-size:14px}ul{padding-left:20px}output{display:block;padding:12px 0;color:#853c1b;overflow-wrap:anywhere}
+#meter{font-size:24px;font-weight:700;border-bottom:1px solid #e2dfd8;padding-bottom:12px}#meter b{color:#b84c1b}#slots button{width:auto;font-size:13px;padding:5px 10px}
+@media(max-width:830px){main{display:block;padding:0 12px}aside{position:static}}@media(max-width:540px){.grid{grid-template-columns:1fr}header{padding:24px 18px}}
+</style>
+<header><b>门店短剧　/　单人到店反转</b><h1>一段表演，六种剪法</h1><p>一个人开口，留一拍，再抖包袱。选好素材后打包给本机智能体，不用逐版重拍。</p></header>
+<main><div>
+<section><h2><b>01</b>这是谁的店？</h2><div class="grid">
+<label>店名<input id="shop" placeholder="照招牌填写" maxlength="48"></label>
+<label>地址或附近路口<input id="address" placeholder="写给第一次来的顾客" maxlength="48"></label>
+<label>主推产品或服务<input id="product" placeholder="例如 鲜花礼盒" maxlength="48"></label>
+<label>唯一开口的主角<input id="speaker" placeholder="例如 来取花的成年顾客" maxlength="48"></label>
+</div><p>店员可以在画外，不必准备第二个人的照片。请勿填写电话或私人联系方式。</p>
+<label>台词 · 每个自然停顿换一行<textarea id="phrases" rows="4" placeholder="这束能少包一层吗？&#10;我妈说，&#10;纸也得我扔。"></textarea></label><small>已有原片按实际说的话填写。暂时没台词可以留空，先让智能体写稿。</small>
+</section>
+<section><h2><b>02</b>想看哪些版本？</h2><div id="choices" class="grid"></div>
+<p>只需一条原声主片。A、B、C、D 可用产品照代替产品视频。照片按静态画面使用，没有现场声的片头片尾会静音。</p>
+<label>地标名称 · 仅 E 版<input id="landmark_name" maxlength="48" placeholder="店铺附近大家熟悉的地标"></label>
+</section>
+<section><h2><b>03</b>添加本店素材</h2><p>已有主片时，主角照仅用于对照。没有主片时，先用照片规划一镜。门牌与地标是两项独立素材。</p>
+<div id="slots" class="grid"></div>
+<details><summary>剪辑与原片选项</summary><div class="grid">
+<label>主片画幅<select id="ratio"><option>16:9</option><option>9:16</option></select></label>
+<label>审核方式<select id="mode"><option value="step">逐步确认</option><option value="semi">确认文案和定妆</option><option value="auto">授权后自动</option></select></label>
+<label>产品视频入点（秒）<input id="product_in" type="number" min="0" step="0.01" value="0"></label>
+<label>环境声入点（秒）<input id="ambient_in" type="number" min="0" step="0.01" value="0"></label>
+<label>竖版裁剪偏向<input type="range" min="0" max="1" step=".01" value=".5" id="focus"><small>从左到右，默认居中</small></label>
+<label>无主片时的备选通道<select id="model"><option value="muse">Muse 通用 · 外链</option><option value="muse_upload">Muse 直传 · 720p</option></select></label>
+</div></details>
+</section></div>
+<aside><h2>本次制作清单</h2><div id="meter"></div><div id="need"></div>
+<p>如缺素材也可先保存草稿。此页只做本地打包，无上传、生成或扣费。真实模型调用必须另行确认。</p>
+<button id="pack">保存本机素材包 ZIP</button><button class="alt" id="config">只保存参数 JSON</button>
+<output id="status" aria-live="polite"></output><small>解压到新文件夹，把 store.json 的路径交给本机智能体。素材包包含原始文件和可能的拍摄信息，请妥善保管。</small>
+</aside></main>
+<script>
+const el=k=>document.getElementById(k);
+const slots={main:['原声主片','单人、对白清晰、保留停顿和现场声'],actor:['主角正面照','无主片时需要。本人授权、无遮挡'],door:['门牌 / 店面照','B、E 版。完整清晰，先去电话'],product_photo:['主推产品照','F 版需要。实物特写，避免露出其他人脸'],product_video:['产品视频','可选，含一段产品特写和干净环境声'],landmark:['附近地标照','E 版。不使用来源不明的网络图片'],interior:['店内场景照','可选，供主镜头造型与场景参考']};
+const styles={A:['原声喜剧','完整表演，产品收尾'],B:['门店引导','停顿看产品，片尾找门店'],C:['产品开场','先看实物，再听故事'],D:['紧凑反转','收短长停顿，保留所有对白'],E:['地标引路','地标开场，门店和地址收尾'],F:['竖屏双景','手机画幅，同时看人和产品']};
+for(const [k,[name,desc]] of Object.entries(styles)){
+ let label=document.createElement('label');label.className='tile';label.innerHTML='<input type="checkbox" value="'+k+'" checked> '+k+'　'+name+'<small>'+desc+'</small>';el('choices').append(label)
+}
+for(const [k,[name,desc]] of Object.entries(slots)){
+ const box=document.createElement('div'), movie=['main','product_video'].includes(k);box.className='tile';
+ box.innerHTML='<label>'+name+'<small>'+desc+'</small><input type="file" id="'+k+'" accept="'+(movie?'.mp4,.mov,.mkv,.webm':'.jpg,.jpeg,.png')+'"></label>';
+ const remove=document.createElement('button');remove.className='alt';remove.textContent='移除';remove.hidden=true;
+ box.append(remove);el('slots').append(box);
+ const input=el(k);let preview=null;
+ input.onchange=()=>{if(preview){URL.revokeObjectURL(preview.src);preview.remove();preview=null}
+ const f=input.files[0];remove.hidden=!f;if(f){preview=document.createElement(movie?'video':'img');if(movie){preview.controls=true;preview.preload='metadata'}preview.src=URL.createObjectURL(f);box.insertBefore(preview,remove)} update()};
+ remove.onclick=()=>{input.value='';input.onchange()}
+}
+function select(pack){
+ const c={template:'store-reversal-1',assets:{}},items=[];
+ for(const k of ['shop','speaker','address','product','landmark_name','ratio','mode','model'])c[k]=el(k).value.trim();
+ for(const k of ['product_in','ambient_in','focus'])c[k]=Number(el(k).value);
+ if(c.model==='muse_upload')c.resolution='720p';
+ c.variants=Array.from(document.querySelectorAll('#choices input:checked'),i=>i.value);
+ c.phrases=el('phrases').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ for(const k of Object.keys(slots)){const f=el(k).files[0];if(!f)continue;
+ const suffix=f.name.split('.').pop().toLowerCase();if(!el(k).accept.split(',').includes('.'+suffix))throw Error('请检查'+slots[k][0]+'格式');
+ c.assets[k]=pack?k+'.'+suffix:f.name;items.push([c.assets[k],f])}
+ return {c,items}
+}
+function update(){
+ let c;try{c=select(true).c}catch(e){el('status').textContent=e.message;return}
+ const a=c.assets,v=c.variants,w=[];
+ if(!c.shop)w.push('店名');if(!c.product)w.push('主推产品');if(!c.speaker)w.push('主角身份');
+ if(c.phrases.length<2)w.push('分句台词，或先请智能体写稿');
+ if(!a.main)w.push(a.actor?'尚需拍摄或生成主片':'主片或主角正面照');
+ if(v.some(k=>'ABCD'.includes(k))&&!a.product_photo&&!a.product_video)w.push('产品照或产品视频');
+ if(v.some(k=>'BE'.includes(k))&&!a.door)w.push('门面照（B、E）');
+ if(v.some(k=>'BEF'.includes(k))&&!c.address)w.push('门店地址');
+ if(v.includes('E')&&(!a.landmark||!c.landmark_name))w.push('地标照片与名称（E）');
+ if(v.includes('F')&&!a.product_photo)w.push('产品照片（F）');
+ if(!v.length)w.push('至少选一种剪法');
+ el('meter').textContent=v.length+' 种剪法 · '+Object.keys(a).length+' 份素材';
+ el('need').replaceChildren();const title=document.createElement('p');title.textContent=w.length?'待补充':'资料已填，交给智能体检查媒体与停顿';el('need').append(title);
+ const list=document.createElement('ul');for(let m of w){let li=document.createElement('li');li.textContent=m;list.append(li)}el('need').append(list)
+}
+const crcTable=Uint32Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=(i>>>1)^((i&1)?0xedb88320:0);return i});
+async function crc(file){
+ let n=-1;for(let pos=0;pos<file.size;pos+=1048576){const data=new Uint8Array(await file.slice(pos,pos+1048576).arrayBuffer());for(const x of data)n=crcTable[(n^x)&255]^(n>>>8)}
+ return (n^-1)>>>0
+}
+async function zip(items){
+ const le=(n,b=4)=>Uint8Array.from({length:b},(_,i)=>n>>>(i*8)&255),word=n=>le(n,2);
+ const blocks=[],directory=[];let offset=0,size=0;
+ if(items.reduce((n,i)=>n+i[1].size,0)>1500000000)throw Error('素材过大，请改用参数文件并把素材放在同一目录');
+ for(const [name,file] of items){
+  const key=new TextEncoder().encode(name);
+  const common=[word(20),word(2048),word(0),word(0),word(33),le(await crc(file)),le(file.size),le(file.size),word(key.length),word(0)];
+  blocks.push(le(0x04034b50),...common,key,file);
+  directory.push(le(0x02014b50),word(20),...common,word(0),word(0),word(0),le(0),le(offset),key);
+  offset+=30+key.length+file.size;size+=46+key.length
+ }
+ return new Blob([...blocks,...directory,le(0x06054b50),word(0),word(0),word(items.length),word(items.length),le(size),le(offset),word(0)],{type:'application/zip'})
+}
+async function save(pack){
+ el('pack').disabled=el('config').disabled=true;
+ try{
+ const {c,items}=select(pack);
+ if(!c.variants.length)throw Error('请先选择剪法');
+ if(!pack&&new Set(items.map(x=>x[0].toLowerCase())).size!==items.length)throw Error('文件同名，请使用 ZIP 打包');
+ const params=new Blob([JSON.stringify(c,null,2)],{type:'application/json'});
+ el('status').textContent='正在本机整理…';
+ const file=pack?await zip([['store.json',params],...items]):params;
+ const link=document.createElement('a');link.href=URL.createObjectURL(file);link.download=pack?'到店反转_本机素材.zip':'store.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ el('status').textContent=pack?'已发起保存。请解压后使用。':'请把参数文件与原始素材放入同一个新目录。'
+ }catch(e){el('status').textContent=e.message}finally{el('pack').disabled=el('config').disabled=false}
+}
+el('pack').onclick=()=>save(true);el('config').onclick=()=>save(false);document.addEventListener('input',update);update()
+</script></html>

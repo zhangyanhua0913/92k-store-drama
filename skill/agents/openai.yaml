@@ -1,4 +1,4 @@
 interface:
-  display_name: "门店营销短剧制作"
-  short_description: "门店短剧逐镜比价、分步审片、原声字幕对时和双版试剪"
-  default_prompt: "用 $92k-store-drama 分析参考片，为我的门店写一版本地化短剧，先给我看文案。"
+  display_name: "单人到店反转"
+  short_description: "从门店资料和一条原声表演制作六种剪法，可先审稿或只剪已有视频"
+  default_prompt: "用 $92k-store-drama 为我做单人到店反转短剧，列出我需要补充的素材，先不收费生成。"

@@ -98,6 +98,8 @@ def motion(primary, reference, lines, work):
 def screen(config, folder):
     root=config.resolve().parent
     plan=json.loads(config.read_text('utf-8-sig'))
+    if plan.get('template')=='store-reversal-1':
+        return multi(config,folder)
     primary=asset(root,plan['main'])
     door=asset(root,plan['door'])
     product=asset(root,plan['product'])
@@ -129,6 +131,43 @@ def screen(config, folder):
     dest=folder/'checks.json'
     with dest.open('x',encoding='utf8') as out:
         json.dump(result,out,ensure_ascii=False,indent=2)
+    return result
+
+
+def multi(config,folder):
+    from store import read, PHOTOS
+    from finish import fingerprints
+    cfg,paths=read(config)
+    report=json.loads((folder/'timing.json').read_text('utf8'))
+    check(report['inputs']==fingerprints(cfg,*[paths[k] for k in sorted(paths)]),'原片或参数已变化')
+    check(set(report['versions'])==set(cfg['variants']),'缺少已选剪法')
+    result={'requires_review':True,'contact_review':[],'ocr_samples':0,'unavailable':[]}
+    def scan(items,labels,work,group):
+        if not items:return
+        hits=ocr(items,work)
+        if hits is None:
+            result['unavailable'].append(group)
+        else:
+            result['ocr_samples']+=len(hits)
+            result['contact_review'].extend(k for k,v in zip(labels,hits) if v)
+    with tempfile.TemporaryDirectory() as tmp:
+        work=Path(tmp)
+        keys=[k for k in PHOTOS if k in paths]
+        scan([paths[k] for k in keys],keys,work,'photos')
+        for v in cfg['variants']:
+            part=report['versions'][v]
+            a,b,sub=[asset(folder.resolve(),v+'/'+n) for n in ('captioned.mp4','clean.mp4','lines.srt')]
+            check(part['outputs']==fingerprints(report['lines'],a,b,sub),'成片变动，需重新核对')
+            check(abs(duration(a)-part['duration'])<.05,'片长变化')
+            render.call('ffmpeg','-i',a,'-an','-vf','fps=1','-q:v','2',work/(v+'%04d.jpg'))
+            samples=sorted(work.glob(v+'*.jpg'))
+            scan(samples,[f'{v}@{i+.5}' for i in range(len(samples))],work,v)
+        try:
+            result['visual']=motion(paths['main'],paths.get('actor'),report['lines'],work)
+        except Exception as exc:
+            result['visual']={'unavailable':type(exc).__name__}
+    with (folder/'checks.json').open('x',encoding='utf8') as f:
+        json.dump(result,f,ensure_ascii=False,indent=2)
     return result
 
 
