@@ -48,7 +48,7 @@ def read_srt(path):
     return "\n".join(text)
 
 
-def check_voices(data, errors):
+def check_voices(data, errors, root=None, draft=False):
     rules = data.get("story_rules", {})
     cues = data.get("voice_cues")
     if cues is None and not rules:
@@ -78,6 +78,42 @@ def check_voices(data, errors):
             errors.append(f"第{i}句起始镜号或镜内原文不匹配")
         if source not in {"sync", "ambient", "offscreen", "phone"} or cue["mouth"] != (role if source == "sync" else ""):
             errors.append(f"第{i}句声源与动嘴角色冲突")
+        if shot and source=="sync":
+            if cue.get("drive") and b>shot["end"]+TICK:
+                errors.append(f"第{i}句同期声跨镜，请明确切走后的声源并拆分声音表")
+            prompts=[shot.get("action",""),shot.get("prompt","")]
+            for part in data["plans"]:
+                if not part["start"]<=a<part["end"]:
+                    continue
+                prompt=part["parameters"]["prompt"]
+                members=[s for s in data["vo"] if part["start"]<=s["start"]<part["end"]]
+                # Avoid treating a listener or a different shot's direction as this speaker's.
+                prompts.append(prompt.splitlines()[0] if len(members)>1 else prompt)
+                marks=re.findall(r"(\d+(?:\.\d+)?)\s*[–—~-]\s*(\d+(?:\.\d+)?)\s*秒[，, ]+图\s*\d+([^\n]*)",prompt)
+                prompts.extend(t for x,y,t in marks if float(x)<=a-part["start"]<float(y))
+            conflict=r"全程无对白|(?<!额外)无对白|(?<!额外)无对话|全程静音|闭口不说话|嘴巴保持闭合|全程闭口|不许开口|独白后期配入"
+            for clause in re.split(r"[。！？；\n]", "。".join(prompts)):
+                if re.search(conflict,clause) and not (re.search("旁人|其他人|听者|路人|配角",clause) and not re.search("全程(?<!额外)无对白|(?<!额外)无对话",clause)):
+                    errors.append(f"第{i}句要求同期开口，但提示词含闭口或禁对白指令")
+                    break
+            drive=cue.get("drive")
+            if drive is not None and drive not in ("audio","native","reference"):
+                errors.append(f"第{i}句的同期声驱动方式不支持")
+            if drive in ("audio","reference"):
+                name=cue.get("audio_file")
+                if not name:
+                    errors.append(f"第{i}句缺少已授权的声音文件")
+                elif root:
+                    path=(root/name).resolve()
+                    if root not in path.parents:
+                        errors.append(f"第{i}句参考声音超出制作目录")
+                    elif not draft:
+                        if not path.is_file() or not path.stat().st_size:
+                            errors.append(f"第{i}句声音文件缺失或空白")
+                        elif cue.get("audio_sha256") and hashlib.sha256(path.read_bytes()).hexdigest()!=cue["audio_sha256"]:
+                            errors.append(f"第{i}句声音文件已变，须重新核对素材与报价")
+            if drive=="native" and cue.get("audio_file"):
+                errors.append(f"第{i}句原生生成不应声明用外部音频驱动")
         if a < num(rules.get("silent_until", {}).get(role, 0)):
             errors.append(f"第{i}句角色提前出声")
     for rule in rules.get("assignments", []):
@@ -148,7 +184,7 @@ def check(args):
         if num(start) >= num(stop) or stop > end + TICK:
             errors.append("对白时间越界或倒置")
         spoken.append(line)
-    check_voices(data, errors)
+    check_voices(data, errors, root, args.draft)
     visible.extend(spoken)
     last = data.get("last", "")
     if last and (not "".join(spoken).endswith(last) or last not in vo[-1]["line"] or last not in plans[-1]["parameters"]["prompt"]):

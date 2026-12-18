@@ -1,0 +1,15 @@
+{
+  "title": "首镜开口检查",
+  "line": "还给你留了一个。",
+  "photo": "reference.jpg",
+  "audio": "voice.wav",
+  "note": "保持背景不变，先核对开口和表情。",
+  "takes": [
+    {
+      "label": "音频驱动",
+      "source": "本人授权配音",
+      "file": "take.mp4",
+      "note": "复听末字，检查口部。"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "main": "actor.mp4",
+  "product": "flowers.mp4",
+  "door": "shop.jpg",
+  "reference": "portrait.jpg",
+  "ratio": "16:9",
+  "phrases": [
+    "这束能少包一层吗？",
+    "我妈说，",
+    "纸也得我扔。"
+  ],
+  "food_in": 0.2,
+  "food_seconds": 1,
+  "ambience_in": 0,
+  "outro_seconds": 2,
+  "shop": "示例花店",
+  "place": "示例花店 · 花园路南口"
+}

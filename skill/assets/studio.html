@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>门店短剧 · 审片</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ef;color:#252a28;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main{width:min(1100px,94%);margin:auto;padding:32px 0 100px}header{background:#123c36;color:#fff;padding:26px;border-radius:18px}header small{color:#feca80;letter-spacing:.12em}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(22px,4vw,36px)}h2{margin-top:32px;font-size:21px}h3{font-size:17px}
+nav,.row,.grid,footer{display:flex;gap:10px;flex-wrap:wrap}nav{margin-top:16px}a{color:inherit}nav a{padding:5px 11px;background:#ffffff17;border-radius:8px;font-size:14px;text-decoration:none}
+.active,button{background:#ffd189;color:#1a322b}section,article{border:1px solid #dfded7;border-radius:14px;background:white;padding:18px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+img,video,audio{width:100%;display:block;border-radius:8px}video,img{aspect-ratio:16/9;background:#182320;object-fit:contain;margin:6px 0 12px}
+label{display:block;font-size:14px;color:#425751}input,textarea,select,button{font:inherit;padding:9px 11px;border:1px solid #c9d2ce;border-radius:8px;max-width:100%;background-color:#f9faf8;color:#203932}
+textarea{width:100%;resize:vertical}input[type=number]{width:112px}button{cursor:pointer;background:#ffd189;border:0;font-weight:700}
+.row{align-items:center}.row>*{min-width:0}p,small{overflow-wrap:anywhere}.price{color:#95511e;font-weight:bold;margin-top:12px}
+footer{position:sticky;bottom:0;align-items:center;justify-content:space-between;background:#153d36;color:white;padding:14px 3%;box-shadow:0 -4px 12px #0001}
+footer span{font-size:14px}small{color:#54645f}#changes{white-space:pre-wrap}details{margin:10px 0}summary{cursor:pointer}#cuts:empty{display:none}
+</style>
+<main><header><small id="tag"></small><h1 id="title"></h1><p id="bill"></p><p id="hold" role="status" hidden>平台保存视频受阻（RESULT_STORAGE_PROTECTED）。请保留项目，只查原单。约 5 分钟后仍未恢复，可请平台核查结果盘空间和原任务。请勿重复生成。</p><nav></nav></header>
+<h2 id="s1">01　需求与素材</h2><section><p id="brief"></p>
+<div class="row"><label>制作方式 <select id="mode"><option value="step">逐步确认</option><option value="semi">只确认剧本与定妆</option><option value="auto">全自动</option></select></label>
+<label>本项目视频总上限 <input id="budget" type="number" min="0" step="1"> 分</label></div>
+<small>全自动仍须在授权范围内执行。超预算、缺素材、未确认费用或原单未决时停下。此页只在本机预览，不发单。</small></section>
+<h2 id="s2">02　剧本对白</h2><div id="dialog" class="grid"></div>
+<h2 id="s3">03　人物与场景</h2><div id="assets" class="grid"></div>
+<h2 id="s4">04　分镜与报价</h2><div id="shots" class="grid"></div>
+<h2 id="s5">05　逐镜审片</h2><div id="takes" class="grid"></div>
+<h2 id="s6">06　成片交付</h2><section id="cuts"></section>
+<h2>修改预估</h2><section><p id="changes"></p><small>修改不会直接覆盖原片。将导出的修改单交给本机智能体，由它核验素材和费用。字幕时间以单镜起点为零。</small></section>
+</main><footer><span id="status"></span><button id="save">导出修改单</button></footer>
+<script>
+const d=__STUDIO_DATA__,m=d.meta,p=d.plan,orig=JSON.parse(JSON.stringify(p)),get=id=>document.getElementById(id)
+function el(target,tag,text=''){let e=document.createElement(tag);e.textContent=text;target.append(e);return e}
+function src(target,file,tag){let e=el(target,tag);e.src=file.split('/').map(encodeURIComponent).join('/');if(tag!='img'){e.controls=true;e.preload='metadata'}return e}
+function field(target,desc,value,apply){let l=el(target,'label',desc),e=el(l,'textarea');e.value=value;e.rows=2;e.oninput=()=>{apply(e.value);update()}}
+const c=m.cost
+get('tag').textContent='92K　/　本机审片　·　版本 '+m.version+'　/　操作号 '+m.serial
+get('title').textContent=p.title
+get('brief').textContent=p.brief+'　·　'+p.ratio
+get('hold').hidden=!m.protected
+get('bill').textContent='已结算 '+c.spent+' 分　·　在途 '+c.held+' 分　·　新增上限 '+(c.extra===null?'待核价':c.extra+' 分')+'　·　余量 '+c.available+' 分'
+d.steps.forEach((s,i)=>{let a=el(document.querySelector('nav'),'a',(i+1)+' '+s);a.href='#s'+(i+1);if(i+1==m.step)a.className='active'})
+get('mode').value=p.mode;get('mode').onchange=e=>{p.mode=e.target.value;update()}
+get('budget').value=p.budget;get('budget').oninput=e=>{p.budget=Number(e.target.value);update()}
+for(let [k,f] of Object.entries(p.assets)){
+ let box=el(get('assets'),'article');el(box,'h3',k)
+ if(/\.(wav|mp3|m4a)$/i.test(f))src(box,f,'audio')
+ else if(/\.(jpg|png|jpeg|webp)$/i.test(f))src(box,f,'img')
+ field(box,'素材相对路径 · 替换请用新文件名',f,x=>p.assets[k]=x)
+}
+p.shots.forEach((s,i)=>{
+ let r=d.rows[i],a=el(get('dialog'),'article')
+ el(a,'h3',s.id+'　'+(s.role||'现场声'))
+ if(s.drive!=='ambient')field(a,'台词',s.line,x=>s.line=x)
+ else el(a,'p','保留环境声')
+ for(let v of s.caption)field(a,'字幕 '+v[0]+' – '+v[1]+' 秒',v[2],x=>v[2]=x)
+ let b=el(get('shots'),'article');el(b,'h3',s.id+'　'+s.seconds+' 秒　'+(s.resolution||'随模型'))
+ el(b,'small','引用 '+(s.refs.join('、')||'无参考图')+(s.audio?' / '+s.audio:''))
+ field(b,'动作和表演',s.action,x=>s.action=x)
+ let l=el(b,'label','当前方案　'),sel=el(l,'select')
+ let current=s.model||p.model
+ if(current==='reuse')el(sel,'option','复用原片').value='reuse'
+ for(let [k,o] of Object.entries(r.choices)){
+   let option=el(sel,'option',o.label+(o.reason?' · 需改规格':''));option.value=k;option.disabled=!!o.reason && o.reason.includes('声音方式')
+ }
+ sel.value=current;sel.onchange=()=>{s.model=sel.value;update()}
+ let settings=el(b,'details');el(settings,'summary','调整镜长和清晰度')
+ let dur=el(settings,'input');dur.type='number';dur.min='.05';dur.max=3600;dur.step='any';dur.value=s.seconds
+ let size=el(settings,'select')
+ for(let x of ['','480p','608p','672p','720p','1080p','2K'])el(size,'option',x||'随模型').value=x
+ size.value=s.resolution||''
+ el(settings,'small',' 修改后需重新核对字幕、可用模型和报价。')
+ dur.oninput=()=>{s.seconds=Number(dur.value);update()}
+ size.onchange=()=>{s.resolution=size.value;update()}
+ let quote=r.price
+ el(b,'p',r.file?'已有片段 · 复用 0 分':quote?'最高 '+quote.limit+' 分 · '+new Date(quote.expires*1000).toLocaleTimeString()+' 到期':'待核价，未预留').className='price'
+ if(quote)el(b,'small',quote.note)
+ let detail=el(b,'details');el(detail,'summary','模型要求与限制')
+ for(let o of Object.values(r.choices))el(detail,'p',o.label+'　'+(o.reason||(o.transfer==='https'?'参考素材需授权外链':'参考素材走直传')))
+ let t=el(get('takes'),'article');el(t,'h3',s.id+'　'+(r.file?'已有原片':'等待新样片'))
+ if(r.file){let v=src(t,r.file,'video'),start=s.in||0,end=start+s.seconds
+ v.src+='#t='+start+','+end
+ v.onplay=()=>{if(v.currentTime<start||v.currentTime>=end)v.currentTime=start}
+ v.ontimeupdate=()=>{if(v.currentTime>=end&&!v.paused)v.pause()}
+ el(t,'small','原片采用 '+(s.in||0)+' 秒起的 '+s.seconds+' 秒。')}
+ let check=el(t,'label'),cb=el(check,'input');cb.type='checkbox';check.append(' 单独重做此镜')
+ cb.onchange=()=>{if(cb.checked)s.take='revision-'+m.serial;else if(orig.shots[i].take)s.take=orig.shots[i].take;else delete s.take;update()}
+})
+if(m.output){src(get('cuts'),m.output+'/captioned.mp4','video')
+ for(let [file,label] of [['clean.mp4','无后加字幕版　'],['lines.srt','字幕文件']])el(get('cuts'),'a',label).href=m.output+'/'+file}
+else el(get('cuts'),'p','待完成前序步骤并合成。')
+function update(){
+ let affected=[],subs=[]
+ p.shots.forEach((s,i)=>{let o=orig.shots[i]
+ if(['take','line','model','action','seconds','resolution'].some(k=>s[k]!==o[k])||s.refs.concat([s.audio]).some(k=>k&&p.assets[k]!==orig.assets[k]))affected.push(s.id)
+ else if(JSON.stringify(s.caption)!==JSON.stringify(o.caption))subs.push(s.id)})
+ let changed=JSON.stringify(p)!==JSON.stringify(orig)
+ get('status').textContent=changed?'修改未提交 · 旧报价需复核':m.paused?'已暂停':m.protected?'保存受阻 · 只查原单':m.pending.length?'原单核对中':m.step>6?'已完成':'当前 · '+d.steps[m.step-1]
+ get('changes').textContent='需复核画面或声音　'+(affected.join('、')||'无')+'\n只改字幕　'+(subs.join('、')||'无')+(affected.length?'\n请同步核对字幕和台词。现有视频仍是上一版。':'')
+ get('save').disabled=!changed||!get('budget').validity.valid
+}
+get('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({serial:m.serial,plan:p},null,2)],{type:'application/json'}));a.download='修改单-'+m.serial+'.json';a.click()}
+update()
+</script></html>

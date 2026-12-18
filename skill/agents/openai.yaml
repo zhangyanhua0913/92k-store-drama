@@ -1,4 +1,4 @@
 interface:
   display_name: "门店营销短剧制作"
-  short_description: "从门店实拍和参考片改写短剧，分配台词与声源，按镜生成和验收"
+  short_description: "门店短剧逐镜比价、分步审片、原声字幕对时和双版试剪"
   default_prompt: "用 $92k-store-drama 分析参考片，为我的门店写一版本地化短剧，先给我看文案。"

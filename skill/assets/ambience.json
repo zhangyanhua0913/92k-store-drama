@@ -1,0 +1,29 @@
+{
+  "ratio": "16:9",
+  "clips": [
+    {
+      "file": "scene.mp4",
+      "seconds": 6,
+      "require_source_audio": true,
+      "source_gain": 1,
+      "audio_windows": [
+        {
+          "start": 2.3,
+          "end": 2.8,
+          "gain": 0.45,
+          "reason": "仅压低关门碰撞声"
+        }
+      ]
+    }
+  ],
+  "tracks": [],
+  "lines": [
+    [
+      0.5,
+      2.1,
+      "店主",
+      "还给你留了一个。"
+    ]
+  ],
+  "last": "还给你留了一个。"
+}
